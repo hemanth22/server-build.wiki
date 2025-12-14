@@ -180,3 +180,41 @@ ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidsupp target_user=bit
 ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidprod target_user=bitroidpss"
 ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidrel target_user=bitroidpss"
 ```
+
+or 
+
+## 7_add_keys.yml
+
+```yaml
+---
+- name: copy files from .ssh to /var/tmp
+  hosts: all
+  remote_user: "{{ usern }}"
+  gather_facts: false
+  tasks:
+    - name: copy public key
+      ansible.builtin.copy:
+        src: "/var/tmp/{{ usern }}/id_rsa.pub"
+        dest: "/home/{{ usern }}/.ssh/id_rsa.pub"
+
+    - name: copy private key
+      ansible.builtin.copy:
+        src: "/var/tmp/{{ usern }}/id_rsa"
+        dest: "/home/{{ usern }}/.ssh/id_rsa"
+```
+
+
+```shell
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidsupp/id_rsa.pub
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidsupp/id_rsa
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidprod/id_rsa.pub
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidprod/id_rsa
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidrel/id_rsa.pub
+setfacl -m u:bitroidpss:rwx /var/tmp/bitroidrel/id_rsa
+```
+
+```shell
+ansible-playbook 7_add_keys.yml -i uklpapeci400c, -e "usern=bitroidsupp"
+ansible-playbook 7_add_keys.yml -i uklpapeci400c, -e "usern=bitroidprod"
+ansible-playbook 7_add_keys.yml -i uklpapeci400c, -e "usern=bitroidrel"
+```
